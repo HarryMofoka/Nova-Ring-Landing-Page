@@ -10,9 +10,9 @@ export default function TechnicalSection() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
 
-    const ctx = gsap.context(() => {
-      // Reveal text
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         ".tech-text",
         { y: 50, opacity: 0 },
@@ -25,12 +25,12 @@ export default function TechnicalSection() {
           scrollTrigger: {
             trigger: sectionRef.current,
             start: "top 70%",
-          }
-        }
+          },
+        },
       );
 
-      // Parallax images
-      gsap.utils.toArray(".parallax-img").forEach((img: any, i: number) => {
+      gsap.utils.toArray<HTMLElement>(".parallax-img").forEach((img) => {
+        if (!img.parentElement) return;
         gsap.fromTo(
           img,
           { y: 100, opacity: 0 },
@@ -43,12 +43,11 @@ export default function TechnicalSection() {
               start: "top 90%",
               end: "bottom top",
               scrub: 1,
-            }
-          }
+            },
+          },
         );
       });
-      
-      // Hardware specs fade
+
       gsap.fromTo(
         ".spec-item",
         { opacity: 0, x: -20 },
@@ -61,12 +60,12 @@ export default function TechnicalSection() {
           scrollTrigger: {
             trigger: ".specs-container",
             start: "top 80%",
-          }
-        }
+          },
+        },
       );
-    }, sectionRef);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   return (

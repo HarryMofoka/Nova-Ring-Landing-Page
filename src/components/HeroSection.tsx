@@ -12,31 +12,33 @@ export default function HeroSection() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
 
-    const ctx = gsap.context(() => {
-      // Initial text fade-in
+    mm.add("(prefers-reduced-motion: reduce)", () => {
+      videoRef.current?.pause();
+    });
+
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         ".hero-text-line",
         { y: 30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 2, stagger: 0.3, ease: "power3.out", delay: 1 }
+        { y: 0, opacity: 1, duration: 1.8, stagger: 0.3, ease: "power3.out", delay: 0.6 },
       );
 
       gsap.fromTo(
         scrollIndicatorRef.current,
         { opacity: 0 },
-        { opacity: 1, duration: 2, delay: 2.5 }
+        { opacity: 1, duration: 1.5, delay: 1.8 },
       );
 
-      // Pulse animation for scroll indicator
       gsap.to(scrollIndicatorRef.current, {
         y: 10,
         repeat: -1,
         yoyo: true,
         duration: 1.5,
-        ease: "sine.inOut"
+        ease: "sine.inOut",
       });
 
-      // Scroll interaction
       ScrollTrigger.create({
         trigger: containerRef.current,
         start: "top top",
@@ -47,12 +49,11 @@ export default function HeroSection() {
           opacity: 0,
           y: -50,
           duration: 1,
-          ease: "none"
+          ease: "none",
         }),
         scrub: 1,
       });
-      
-      // Video scale down effect on scroll
+
       gsap.to(videoRef.current, {
         scale: 0.8,
         opacity: 0.3,
@@ -61,11 +62,11 @@ export default function HeroSection() {
           start: "top top",
           end: "+=150%",
           scrub: 1,
-        }
+        },
       });
-    }, containerRef);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   return (

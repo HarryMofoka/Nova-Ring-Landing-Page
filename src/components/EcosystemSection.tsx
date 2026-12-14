@@ -11,10 +11,11 @@ export default function EcosystemSection() {
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
 
-    const ctx = gsap.context(() => {
-      const panels = gsap.utils.toArray(".ecosystem-panel");
-      
+    mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+      const panels = gsap.utils.toArray<HTMLElement>(".ecosystem-panel");
+
       gsap.to(panels, {
         xPercent: -100 * (panels.length - 1),
         ease: "none",
@@ -23,12 +24,13 @@ export default function EcosystemSection() {
           pin: true,
           scrub: 1,
           snap: 1 / (panels.length - 1),
-          end: () => "+=" + containerRef.current?.offsetWidth,
-        }
+          invalidateOnRefresh: true,
+          end: () => "+=" + (containerRef.current?.offsetWidth ?? window.innerWidth * 2),
+        },
       });
-    }, sectionRef);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   const features = [
@@ -53,14 +55,21 @@ export default function EcosystemSection() {
   ];
 
   return (
-    <section id="ecosystem" ref={sectionRef} className="relative h-screen w-full bg-[#050505] overflow-hidden flex items-center">
-      <div className="absolute top-12 md:top-32 left-6 md:left-24 z-10">
+    <section
+      id="ecosystem"
+      ref={sectionRef}
+      className="relative min-h-screen md:h-screen w-full bg-[#050505] overflow-hidden flex flex-col md:flex-row md:items-center py-20 md:py-0"
+    >
+      <div className="px-6 md:px-0 md:absolute md:top-32 md:left-24 z-10 mb-8 md:mb-0">
         <h2 className="text-3xl md:text-5xl font-light tracking-[0.2em] text-white">THE ECOSYSTEM</h2>
       </div>
 
-      <div ref={containerRef} className="flex w-[300vw] h-full items-center">
+      <div ref={containerRef} className="flex flex-col md:flex-row w-full md:w-[300vw] md:h-full md:items-center gap-16 md:gap-0">
         {features.map((feature, idx) => (
-          <div key={idx} className="ecosystem-panel w-screen h-full flex flex-col md:flex-row items-center justify-center px-6 md:px-24 gap-12 pt-24 md:pt-0">
+          <div
+            key={idx}
+            className="ecosystem-panel w-full md:w-screen md:h-full flex flex-col md:flex-row items-center justify-center px-6 md:px-24 gap-8 md:gap-12"
+          >
             
             <div className="w-full md:w-1/2 h-[40vh] md:h-[60vh] relative glass-panel rounded-3xl overflow-hidden group">
               <div className="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
