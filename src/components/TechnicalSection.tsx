@@ -83,9 +83,10 @@ export default function TechnicalSection() {
           
           <div className="md:col-span-5 h-[60vh] relative rounded-2xl overflow-hidden glass-panel">
             <Image 
-              src="/Assets/shot 3.png" 
-              alt="Macro detail" 
-              fill 
+              src="/media/shot-3.png" 
+              alt="Nova Ring Grade 5 Titanium macro detail" 
+              fill
+              sizes="(max-width: 768px) 100vw, 42vw"
               className="object-cover object-center parallax-img opacity-80"
             />
           </div>

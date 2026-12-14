@@ -35,19 +35,19 @@ export default function EcosystemSection() {
     {
       title: "Automotive Access",
       desc: "Approach and unlock. Your vehicle recognizes your unique biometric signature before you even touch the handle.",
-      image: "/Assets/shot 1.png",
+      image: "/media/shot-1.png",
       tag: "01 // Proximity"
     },
     {
       title: "Biometric Sync",
       desc: "Continuous heart rate, temperature, and readiness monitoring, perfectly synced between ring and watch.",
-      image: "/Assets/shot 2.png",
+      image: "/media/shot-2.png",
       tag: "02 // Harmony"
     },
     {
       title: "Zero-Gravity Payments",
       desc: "A flick of the wrist. Authenticated by your unique pulse. The world's most secure contactless transaction.",
-      image: "/Assets/shot 3.png",
+      image: "/media/shot-3.png",
       tag: "03 // Commerce"
     }
   ];
@@ -67,7 +67,9 @@ export default function EcosystemSection() {
               <Image 
                 src={feature.image} 
                 alt={feature.title} 
-                fill 
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                priority={idx === 0}
                 className="object-cover object-center opacity-80 group-hover:scale-105 group-hover:opacity-100 transition-all duration-[2s] ease-out"
               />
             </div>
