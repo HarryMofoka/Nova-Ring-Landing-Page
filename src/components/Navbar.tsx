@@ -1,37 +1,92 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import gsap from "gsap";
+import { Menu, X } from "lucide-react";
+
+const NAV_LINKS = [
+  { href: "/#ecosystem", label: "Ecosystem" },
+  { href: "/#specs", label: "Specs" },
+  { href: "/#preorder", label: "Reserve" },
+];
 
 export default function Navbar() {
   const navRef = useRef<HTMLElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    gsap.fromTo(
-      navRef.current,
-      { y: -100, opacity: 0 },
-      { y: 0, opacity: 1, duration: 1.5, ease: "power3.out", delay: 0.5 }
-    );
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(
+        navRef.current,
+        { y: -100, opacity: 0 },
+        { y: 0, opacity: 1, duration: 1.2, ease: "power3.out", delay: 0.3 },
+      );
+    });
+    return () => mm.revert();
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   return (
     <header
       ref={navRef}
-      className="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between px-6 py-3 glass rounded-full w-[90%] max-w-2xl"
+      className="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-2xl"
     >
-      <div className="text-xl tracking-widest font-light text-white">NOVA</div>
-      <nav className="hidden md:flex items-center space-x-8 text-sm uppercase tracking-widest font-mono text-silver">
-        <a href="#ecosystem" className="hover:text-white transition-colors duration-300">Ecosystem</a>
-        <a href="#specs" className="hover:text-white transition-colors duration-300">Specs</a>
-        <a href="#preorder" className="hover:text-white transition-colors duration-300">Reserve</a>
-      </nav>
-      <button className="md:hidden text-silver hover:text-white transition-colors">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <line x1="4" y1="6" x2="20" y2="6"></line>
-          <line x1="4" y1="18" x2="20" y2="18"></line>
-        </svg>
-      </button>
+      <div className="flex items-center justify-between px-6 py-3 glass rounded-full">
+        <Link href="/" className="text-xl tracking-widest font-light text-white">
+          NOVA
+        </Link>
+        <nav
+          aria-label="Primary navigation"
+          className="hidden md:flex items-center space-x-8 text-sm uppercase tracking-widest font-mono text-silver"
+        >
+          {NAV_LINKS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="hover:text-white transition-colors duration-300"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+        <button
+          type="button"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((prev) => !prev)}
+          className="md:hidden text-silver hover:text-white transition-colors p-1 cursor-pointer"
+        >
+          {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
+
+      {menuOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="md:hidden mt-3 rounded-2xl glass p-5 flex flex-col gap-4 text-xs uppercase tracking-widest font-mono text-silver"
+        >
+          {NAV_LINKS.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={() => setMenuOpen(false)}
+              className="py-1 hover:text-white transition-colors"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      )}
     </header>
   );
 }
